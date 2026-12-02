@@ -7,6 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BiayaOperasional extends Model
 {
+    public const KATEGORI_LIST = [
+        'Upah Sopir / Ongkos Angkut',
+        'Upah Buruh Bongkar Muat',
+        'Bahan Bakar (BBM)',
+        'Perawatan Armada & Lain-lain',
+    ];
+
     protected $table = 'biaya_operasional';
 
     protected $fillable = [

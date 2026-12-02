@@ -193,6 +193,48 @@
                                         @endif
                                     </a>
                                 </li>
+                                <li class="m-nav-item">
+                                    <a href="{{ route('biaya-operasional.index') }}" class="m-nav-link {{ request()->routeIs('biaya-operasional.*') ? 'active' : '' }}">
+                                        <span class="m-nav-link-left">
+                                            <i class="fa fa-receipt m-nav-icon"></i>
+                                            <span>Biaya Operasional</span>
+                                        </span>
+                                    </a>
+                                </li>
+                            </ul>
+
+                            <!-- 5. Grouped Section: Laporan (Only for Pemilik) -->
+                            <div class="m-section-header">
+                                <span class="m-section-header-left">
+                                    <i class="fa fa-chevron-down" style="font-size: 0.65rem;"></i>
+                                    <span>Laporan</span>
+                                </span>
+                            </div>
+                            <ul class="m-subnav-list">
+                                <li class="m-nav-item">
+                                    <a href="{{ route('laporan.pasokan') }}" class="m-nav-link {{ request()->routeIs('laporan.pasokan') ? 'active' : '' }}">
+                                        <span class="m-nav-link-left">
+                                            <i class="fa fa-file-alt m-nav-icon"></i>
+                                            <span>Laporan Pasokan</span>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="m-nav-item">
+                                    <a href="{{ route('laporan.pengiriman') }}" class="m-nav-link {{ request()->routeIs('laporan.pengiriman') ? 'active' : '' }}">
+                                        <span class="m-nav-link-left">
+                                            <i class="fa fa-clipboard-list m-nav-icon"></i>
+                                            <span>Pengiriman & Rafaksi</span>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="m-nav-item">
+                                    <a href="{{ route('laporan.laba-rugi') }}" class="m-nav-link {{ request()->routeIs('laporan.laba-rugi') ? 'active' : '' }}">
+                                        <span class="m-nav-link-left">
+                                            <i class="fa fa-chart-pie m-nav-icon"></i>
+                                            <span>Arus Kas & Laba-Rugi</span>
+                                        </span>
+                                    </a>
+                                </li>
                             </ul>
                         @endif
                     </div>

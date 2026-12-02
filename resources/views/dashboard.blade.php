@@ -2,6 +2,15 @@
 
 @section('content')
 @php
+    $currentUser         = auth()->user();
+    $isPemilik           = ! $currentUser || $currentUser->isPemilik();
+    $tonaseBulanIni      = (float) ($stats['tonase_bulan_ini'] ?? 0);
+    $transaksiBulanIni   = (int) ($stats['transaksi_bulan_ini'] ?? 0);
+    $totalBeratKirim     = (float) ($stats['total_berat_pengiriman'] ?? 0);
+    $tagihanBelumLunas   = (float) ($stats['tagihan_belum_lunas'] ?? 0);
+    $jmlTagihanBelum     = (int) ($stats['jumlah_tagihan_belum_lunas'] ?? 0);
+    $saldoKasBerjalan    = (float) ($stats['saldo_kas_berjalan'] ?? 0);
+
     $totalNilaiPenjualan = (float) ($stats['total_nilai_penjualan'] ?? 0);
     $totalNilaiPembelian = (float) ($stats['total_nilai_pembelian'] ?? 0);
     $totalTonasePasokan  = (float) ($stats['total_tonase_pasokan'] ?? 0);
@@ -38,28 +47,40 @@
     </div>
 </div>
 
-<!-- Row 1: 4 KPI Cards (Matches Quantro Reference 1 Dark Card + 3 Light Cards with Sparklines) -->
+<!-- Row 1: 4 KPI Cards -->
 <div class="row g-3 mb-4">
-    <!-- Card 1: Featured Dark Card -->
+    <!-- Card 1: Featured Dark Card (Saldo Kas Berjalan for Pemilik / Petani Mitra Aktif for Petugas) -->
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="q-kpi-card q-kpi-dark">
             <div class="d-flex justify-content-between align-items-start">
                 <div class="q-kpi-icon">
-                    <i class="fa fa-chart-bar"></i>
+                    <i class="fa {{ $isPemilik ? 'fa-wallet' : 'fa-users' }}"></i>
                 </div>
-                <a href="{{ route('hasil-timbang-pks.index') }}" class="text-secondary text-decoration-none">
+                <a href="{{ $isPemilik ? route('laporan.laba-rugi') : route('petani.index') }}" class="text-secondary text-decoration-none">
                     <i class="fa fa-ellipsis-v"></i>
                 </a>
             </div>
             <div class="d-flex justify-content-between align-items-end mt-2">
                 <div>
-                    <div class="q-kpi-label">Total Pembelian TBS</div>
-                    <div class="q-kpi-value">Rp {{ number_format($totalNilaiPembelian, 0, ',', '.') }}</div>
-                    <div class="q-kpi-trend text-success">
-                        <i class="fa fa-arrow-up"></i>
-                        <span>Rp {{ number_format($hargaAktif?->harga_tbs ?? 0, 0, ',', '.') }}/kg</span>
-                        <span class="text-secondary fw-normal">harga aktif</span>
-                    </div>
+                    @if($isPemilik)
+                        <div class="q-kpi-label">Saldo Kas Berjalan</div>
+                        <div class="q-kpi-value {{ $saldoKasBerjalan < 0 ? 'text-danger' : '' }}">
+                            Rp {{ number_format($saldoKasBerjalan, 0, ',', '.') }}
+                        </div>
+                        <div class="q-kpi-trend {{ $saldoKasBerjalan >= 0 ? 'text-success' : 'text-danger' }}">
+                            <i class="fa {{ $saldoKasBerjalan >= 0 ? 'fa-arrow-up' : 'fa-arrow-down' }}"></i>
+                            <span>Arus kas bersih</span>
+                            <span class="text-secondary fw-normal">saat ini</span>
+                        </div>
+                    @else
+                        <div class="q-kpi-label">Petani Mitra Aktif</div>
+                        <div class="q-kpi-value">{{ number_format($jumlahPetaniAktif, 0, ',', '.') }}</div>
+                        <div class="q-kpi-trend text-success">
+                            <i class="fa fa-check-circle"></i>
+                            <span>Mitra Terdaftar</span>
+                            <span class="text-secondary fw-normal">siap pasok</span>
+                        </div>
+                    @endif
                 </div>
                 <svg width="82" height="44" viewBox="0 0 82 44" fill="none" class="ms-2 flex-shrink-0">
                     <defs>
@@ -75,12 +96,12 @@
         </div>
     </div>
 
-    <!-- Card 2: Total Pasokan Tonase -->
+    <!-- Card 2: Tonase Pasokan Bulan Ini -->
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="q-kpi-card q-kpi-light">
             <div class="d-flex justify-content-between align-items-start">
                 <div class="q-kpi-icon">
-                    <i class="fa fa-shopping-cart"></i>
+                    <i class="fa fa-weight-hanging"></i>
                 </div>
                 <a href="{{ route('pasokan-tbs.index') }}" class="text-muted text-decoration-none">
                     <i class="fa fa-ellipsis-v"></i>
@@ -88,12 +109,12 @@
             </div>
             <div class="d-flex justify-content-between align-items-end mt-2">
                 <div>
-                    <div class="q-kpi-label">Total Tonase Pasokan</div>
-                    <div class="q-kpi-value">{{ number_format($totalTonasePasokan, 0, ',', '.') }} <span class="fs-6 fw-bold text-muted">kg</span></div>
+                    <div class="q-kpi-label">Pasokan TBS Bulan Ini</div>
+                    <div class="q-kpi-value">{{ number_format($tonaseBulanIni, 0, ',', '.') }} <span class="fs-6 fw-bold text-muted">kg</span></div>
                     <div class="q-kpi-trend text-success">
                         <i class="fa fa-arrow-up"></i>
-                        <span>{{ $totalTransaksiCount }} transaksi</span>
-                        <span class="text-muted fw-normal">tercatat</span>
+                        <span>{{ $transaksiBulanIni }} pasokan</span>
+                        <span class="text-muted fw-normal">bulan ini</span>
                     </div>
                 </div>
                 <svg width="82" height="44" viewBox="0 0 82 44" fill="none" class="ms-2 flex-shrink-0">
@@ -110,25 +131,25 @@
         </div>
     </div>
 
-    <!-- Card 3: Petani Mitra Aktif -->
+    <!-- Card 3: Total Pengiriman ke PKS -->
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="q-kpi-card q-kpi-light">
             <div class="d-flex justify-content-between align-items-start">
                 <div class="q-kpi-icon q-icon-amber">
-                    <i class="fa fa-users"></i>
+                    <i class="fa fa-truck"></i>
                 </div>
-                <a href="{{ route('petani.index') }}" class="text-muted text-decoration-none">
+                <a href="{{ route('pengiriman-tbs.index') }}" class="text-muted text-decoration-none">
                     <i class="fa fa-ellipsis-v"></i>
                 </a>
             </div>
             <div class="d-flex justify-content-between align-items-end mt-2">
                 <div>
-                    <div class="q-kpi-label">Petani Mitra Aktif</div>
-                    <div class="q-kpi-value">{{ number_format($jumlahPetaniAktif, 0, ',', '.') }}</div>
+                    <div class="q-kpi-label">Total Pengiriman ke PKS</div>
+                    <div class="q-kpi-value">{{ number_format($totalBeratKirim, 0, ',', '.') }} <span class="fs-6 fw-bold text-muted">kg</span></div>
                     <div class="q-kpi-trend text-success">
                         <i class="fa fa-check-circle"></i>
-                        <span>Mitra Terdaftar</span>
-                        <span class="text-muted fw-normal">siap pasok</span>
+                        <span>{{ $jumlahPengiriman }} Pengiriman</span>
+                        <span class="text-muted fw-normal">tercatat</span>
                     </div>
                 </div>
                 <svg width="82" height="44" viewBox="0 0 82 44" fill="none" class="ms-2 flex-shrink-0">
@@ -145,26 +166,36 @@
         </div>
     </div>
 
-    <!-- Card 4: Penjualan / Distribusi PKS -->
+    <!-- Card 4: Tagihan Petani Belum Lunas (Pemilik) / Total Tonase Keseluruhan (Petugas) -->
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="q-kpi-card q-kpi-light">
             <div class="d-flex justify-content-between align-items-start">
                 <div class="q-kpi-icon">
-                    <i class="fa fa-location-arrow"></i>
+                    <i class="fa {{ $isPemilik ? 'fa-file-invoice-dollar' : 'fa-boxes' }}"></i>
                 </div>
-                <a href="{{ route('pengiriman-tbs.index') }}" class="text-muted text-decoration-none">
+                <a href="{{ $isPemilik ? route('pembayaran-petani.index') : route('hasil-timbang-pks.index') }}" class="text-muted text-decoration-none">
                     <i class="fa fa-ellipsis-v"></i>
                 </a>
             </div>
             <div class="d-flex justify-content-between align-items-end mt-2">
                 <div>
-                    <div class="q-kpi-label">Penjualan ke PKS</div>
-                    <div class="q-kpi-value">Rp {{ number_format($totalNilaiPenjualan, 0, ',', '.') }}</div>
-                    <div class="q-kpi-trend text-success">
-                        <i class="fa fa-truck"></i>
-                        <span>{{ $jumlahPengiriman }} Pengiriman</span>
-                        <span class="text-muted fw-normal">tercatat</span>
-                    </div>
+                    @if($isPemilik)
+                        <div class="q-kpi-label">Tagihan Belum Lunas</div>
+                        <div class="q-kpi-value text-danger">Rp {{ number_format($tagihanBelumLunas, 0, ',', '.') }}</div>
+                        <div class="q-kpi-trend text-warning">
+                            <i class="fa fa-clock"></i>
+                            <span>{{ $jmlTagihanBelum }} pasokan</span>
+                            <span class="text-muted fw-normal">menunggu bayar</span>
+                        </div>
+                    @else
+                        <div class="q-kpi-label">Total Tonase Pasokan</div>
+                        <div class="q-kpi-value">{{ number_format($totalTonasePasokan, 0, ',', '.') }} <span class="fs-6 fw-bold text-muted">kg</span></div>
+                        <div class="q-kpi-trend text-success">
+                            <i class="fa fa-check"></i>
+                            <span>{{ $stats['total_transaksi'] ?? 0 }} transaksi</span>
+                            <span class="text-muted fw-normal">akumulasi</span>
+                        </div>
+                    @endif
                 </div>
                 <svg width="82" height="44" viewBox="0 0 82 44" fill="none" class="ms-2 flex-shrink-0">
                     <path d="M2 35 C15 30, 22 18, 32 24 C42 30, 50 12, 62 18 C72 23, 76 9, 80 12 L80 42 L2 42 Z" fill="url(#gradLight1)"/>
@@ -328,7 +359,7 @@
                                     </span>
                                     <div>
                                         <div class="fw-bold">{{ $p->nama_petani }}</div>
-                                        <div class="small text-muted">{{ number_format($p->luas_lahan, 1) }} Ha</div>
+                                        <div class="small text-muted">{{ $p->alamat ?: 'Petani Mitra' }}</div>
                                     </div>
                                 </div>
                             </td>
@@ -384,7 +415,7 @@
                         </span>
                         <div>
                             <div class="fw-bold small text-dark">{{ $nama }}</div>
-                            <div class="text-muted" style="font-size: 0.74rem;">#{{ $psk->no_transaksi }}</div>
+                            <div class="text-muted" style="font-size: 0.74rem;">{{ $psk->tanggal->format('d/m/Y') }} &bull; {{ number_format($psk->berat_netto, 0, ',', '.') }} kg</div>
                         </div>
                     </div>
                     <div class="text-end">

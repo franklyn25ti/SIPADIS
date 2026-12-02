@@ -1,20 +1,17 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BiayaOperasionalController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HargaBeliController;
 use App\Http\Controllers\HasilTimbangPksController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PasokanTbsController;
 use App\Http\Controllers\PembayaranPetaniController;
 use App\Http\Controllers\PenerimaanPksController;
 use App\Http\Controllers\PengirimanTbsController;
 use App\Http\Controllers\PetaniController;
 use App\Http\Controllers\PksPembeliController;
-use App\Models\HargaBeli;
-use App\Models\HasilTimbangPks;
-use App\Models\PasokanTbs;
-use App\Models\PengirimanTbs;
-use App\Models\Petani;
-use App\Models\PksPembeli;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -25,36 +22,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/', function () {
-        $stats = [
-            'total_nilai_pembelian' => PasokanTbs::sum('nilai_pembelian'),
-            'total_tonase_pasokan'  => PasokanTbs::sum('berat_netto'),
-            'total_nilai_penjualan' => HasilTimbangPks::sum('nilai_penjualan'),
-            'jumlah_petani_aktif'   => Petani::where('status_aktif', true)->count(),
-            'jumlah_pengiriman'     => PengirimanTbs::count(),
-            'harga_aktif'           => HargaBeli::getHargaAktif(),
-            'total_transaksi'       => PasokanTbs::count(),
-            'count_lunas'           => PasokanTbs::where('status_pembayaran', 'lunas')->count(),
-            'count_sebagian'        => PasokanTbs::where('status_pembayaran', 'dibayar_sebagian')->count(),
-            'count_belum'           => PasokanTbs::where('status_pembayaran', 'belum_dibayar')->count(),
-            'top_petani'            => Petani::withCount('pasokanTbs')
-                ->withSum('pasokanTbs as total_netto', 'berat_netto')
-                ->orderByDesc('total_netto')
-                ->take(4)
-                ->get(),
-            'pasokan_terbaru'       => PasokanTbs::with('petani')
-                ->latest('tanggal')
-                ->latest('id')
-                ->take(4)
-                ->get(),
-            'distribusi_pks'        => PksPembeli::withCount('pengirimanTbs')
-                ->orderByDesc('pengiriman_tbs_count')
-                ->take(3)
-                ->get(),
-        ];
-
-        return view('dashboard', compact('stats'));
-    })->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('petani', PetaniController::class);
     Route::resource('pks-pembeli', PksPembeliController::class);
@@ -69,5 +37,12 @@ Route::middleware('auth')->group(function () {
         Route::get('penerimaan-pks/{hasil_timbang_pks}/edit', [PenerimaanPksController::class, 'edit'])->name('penerimaan-pks.edit');
         Route::put('penerimaan-pks/{hasil_timbang_pks}', [PenerimaanPksController::class, 'update'])->name('penerimaan-pks.update');
         Route::post('penerimaan-pks/{hasil_timbang_pks}/reset', [PenerimaanPksController::class, 'reset'])->name('penerimaan-pks.reset');
+        Route::resource('biaya-operasional', BiayaOperasionalController::class)->except(['show']);
+
+        Route::get('laporan/pasokan', [LaporanController::class, 'pasokan'])->name('laporan.pasokan');
+        Route::get('laporan/pengiriman', [LaporanController::class, 'pengiriman'])->name('laporan.pengiriman');
+        Route::get('laporan/laba-rugi', [LaporanController::class, 'labaRugi'])->name('laporan.laba-rugi');
+        Route::get('laporan/{jenis}/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export-pdf');
+        Route::get('laporan/{jenis}/export-excel', [LaporanController::class, 'exportExcel'])->name('laporan.export-excel');
     });
 });
