@@ -111,7 +111,6 @@
                 <thead>
                     <tr>
                         <th class="text-center">#</th>
-                        <th>No. Transaksi</th>
                         <th>Tanggal</th>
                         <th>Petani Mitra</th>
                         <th class="text-end">Netto (kg)</th>
@@ -126,8 +125,7 @@
                     @forelse($tagihanList as $item)
                     <tr>
                         <td class="text-center text-muted">{{ $loop->iteration }}</td>
-                        <td class="fw-bold text-primary">{{ $item->no_transaksi }}</td>
-                        <td>{{ $item->tanggal->format('d/m/Y') }}</td>
+                        <td class="text-nowrap">{{ $item->tanggal->format('d/m/Y') }}</td>
                         <td class="fw-semibold">{{ $item->petani->nama_petani ?? '-' }}</td>
                         <td class="text-end">{{ number_format($item->berat_netto, 2, ',', '.') }} kg</td>
                         <td class="text-end">Rp {{ number_format($item->nilai_pembelian, 0, ',', '.') }}</td>
@@ -140,15 +138,17 @@
                                 <span class="badge bg-danger">Belum Dibayar</span>
                             @endif
                         </td>
-                        <td class="text-center">
-                            <a href="{{ route('pembayaran-petani.create', ['pasokan_id' => $item->id]) }}" class="btn btn-success btn-sm">
-                                <i class="fa fa-money-bill-wave me-1"></i> Bayar
-                            </a>
+                        <td class="text-center q-action-cell">
+                            <div class="q-action-group">
+                                <a href="{{ route('pembayaran-petani.create', ['pasokan_id' => $item->id]) }}" class="btn btn-success btn-sm">
+                                    <i class="fa fa-money-bill-wave"></i> Bayar
+                                </a>
+                            </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="10" class="text-center text-muted py-4">Seluruh tagihan pasokan petani sudah lunas.</td>
+                        <td colspan="9" class="text-center text-muted py-4">Seluruh tagihan pasokan petani sudah lunas.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -167,7 +167,6 @@
                     <tr>
                         <th class="text-center">#</th>
                         <th>Tgl Bayar</th>
-                        <th>No. Transaksi</th>
                         <th>Petani</th>
                         <th>Metode</th>
                         <th class="text-end">Jumlah Bayar</th>
@@ -179,23 +178,24 @@
                     @forelse($riwayatPembayaran as $bayar)
                     <tr>
                         <td class="text-center text-muted">{{ $loop->iteration }}</td>
-                        <td>{{ $bayar->tanggal_bayar->format('d/m/Y') }}</td>
-                        <td class="fw-bold text-primary">{{ $bayar->pasokan->no_transaksi ?? '-' }}</td>
+                        <td class="text-nowrap">{{ $bayar->tanggal_bayar->format('d/m/Y') }}</td>
                         <td class="fw-semibold">{{ $bayar->pasokan?->petani?->nama_petani ?? '-' }}</td>
                         <td><span class="badge bg-info">{{ $bayar->metode_pembayaran }}</span></td>
                         <td class="text-end fw-bold text-success">Rp {{ number_format($bayar->jumlah_bayar, 0, ',', '.') }}</td>
                         <td class="small text-muted">{{ $bayar->keterangan ?? '-' }}</td>
-                        <td class="text-center">
-                            <form action="{{ route('pembayaran-petani.destroy', $bayar->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus riwayat pembayaran ini? Status tagihan pasokan akan otomatis disesuaikan ulang.')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                            </form>
+                        <td class="text-center q-action-cell">
+                            <div class="q-action-group">
+                                <form action="{{ route('pembayaran-petani.destroy', $bayar->id) }}" method="POST" onsubmit="return confirm('Hapus riwayat pembayaran ini? Status tagihan pasokan akan otomatis disesuaikan ulang.')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">Belum ada riwayat pembayaran petani yang tercatat.</td>
+                        <td colspan="7" class="text-center text-muted py-4">Belum ada riwayat pembayaran petani yang tercatat.</td>
                     </tr>
                     @endforelse
                 </tbody>

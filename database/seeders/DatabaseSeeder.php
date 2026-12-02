@@ -35,5 +35,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'petugas',
             ]
         );
+
+        $this->call(DemoDataSeeder::class);
     }
 }

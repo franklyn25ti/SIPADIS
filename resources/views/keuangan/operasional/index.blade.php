@@ -141,13 +141,15 @@
                             @endif
                         </td>
                         <td class="small text-muted">{{ $item->user->name ?? '-' }}</td>
-                        <td class="text-center">
-                            <a href="{{ route('biaya-operasional.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                            <form action="{{ route('biaya-operasional.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus catatan biaya operasional tanggal {{ $item->tanggal->format('d/m/Y') }} ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                            </form>
+                        <td class="text-center q-action-cell">
+                            <div class="q-action-group">
+                                <a href="{{ route('biaya-operasional.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                <form action="{{ route('biaya-operasional.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Hapus catatan biaya operasional tanggal {{ $item->tanggal->format('d/m/Y') }} ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty

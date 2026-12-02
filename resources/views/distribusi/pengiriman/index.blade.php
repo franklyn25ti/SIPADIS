@@ -66,13 +66,12 @@
                 <thead>
                     <tr>
                         <th class="text-center">#</th>
-                        <th>Kode Pengiriman</th>
                         <th>Tanggal Kirim</th>
                         <th>PKS Tujuan</th>
-                        <th>Armada & Sopir</th>
+                        <th>Armada &amp; Sopir</th>
                         <th>Daftar Petani (Muatan)</th>
-                        <th class="text-end">Total Dimuat (kg)</th>
-                        <th class="text-end">Berat Dibayar PKS</th>
+                        <th class="text-end">Total Dimuat</th>
+                        <th class="text-end">Dibayar PKS</th>
                         <th class="text-center">Status</th>
                         <th class="text-center">Aksi</th>
                     </tr>
@@ -86,18 +85,13 @@
                     @endphp
                     <tr>
                         <td class="text-center text-muted">{{ $loop->iteration }}</td>
-                        <td class="fw-bold text-primary">
-                            <a href="{{ route('pengiriman-tbs.show', $item->id) }}" class="text-decoration-none">
-                                {{ $item->no_surat_jalan }}
-                            </a>
-                        </td>
-                        <td>{{ $item->tanggal_kirim->format('d/m/Y') }}</td>
-                        <td class="fw-semibold">{{ $item->pks->nama ?? '-' }}</td>
-                        <td>
+                        <td class="text-nowrap">{{ $item->tanggal_kirim->format('d/m/Y') }}</td>
+                        <td class="fw-semibold" style="min-width: 130px;">{{ $item->pks->nama ?? '-' }}</td>
+                        <td style="min-width: 130px;">
                             <div>{{ $item->kendaraan }}</div>
                             <div class="small text-muted">Sopir: {{ $item->sopir }}</div>
                         </td>
-                        <td>
+                        <td style="min-width: 130px;">
                             <span class="badge bg-light text-dark border">
                                 {{ $item->detailPengiriman->count() }} Pasokan
                             </span>
@@ -106,7 +100,7 @@
                             </div>
                         </td>
                         <td class="text-end fw-bold">{{ number_format($totalDimuat, 2, ',', '.') }} kg</td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             @if($item->hasilTimbangPks)
                                 <div class="fw-bold text-success">{{ number_format($beratDibayar, 2, ',', '.') }} kg</div>
                                 <div class="small {{ $selisih < 0 ? 'text-danger' : 'text-success' }}">
@@ -123,25 +117,27 @@
                                 <span class="badge bg-warning text-dark">Dikirim</span>
                             @endif
                         </td>
-                        <td class="text-center">
-                            <a href="{{ route('pengiriman-tbs.show', $item->id) }}" class="btn btn-info btn-sm" title="Lihat Rincian Muatan">
-                                <i class="fa fa-eye"></i> Detail
-                            </a>
-                            @if($item->status_pengiriman === 'dikirim')
-                                <a href="{{ route('hasil-timbang-pks.create', ['pengiriman_id' => $item->id]) }}" class="btn btn-success btn-sm">
-                                    Input Timbang PKS
+                        <td class="text-center q-action-cell">
+                            <div class="q-action-group">
+                                <a href="{{ route('pengiriman-tbs.show', $item->id) }}" class="btn btn-info btn-sm" title="Lihat Rincian Muatan">
+                                    <i class="fa fa-eye"></i> Detail
                                 </a>
-                            @endif
-                            <form action="{{ route('pengiriman-tbs.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data pengiriman {{ $item->no_surat_jalan }} ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                            </form>
+                                @if($item->status_pengiriman === 'dikirim')
+                                    <a href="{{ route('hasil-timbang-pks.create', ['pengiriman_id' => $item->id]) }}" class="btn btn-success btn-sm">
+                                        <i class="fa fa-balance-scale"></i> Timbang PKS
+                                    </a>
+                                @endif
+                                <form action="{{ route('pengiriman-tbs.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Hapus data pengiriman tanggal {{ $item->tanggal_kirim->format('d/m/Y') }} ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="10" class="text-center text-muted py-4">Belum ada data pengiriman TBS ke PKS.</td>
+                        <td colspan="9" class="text-center text-muted py-4">Belum ada data pengiriman TBS ke PKS.</td>
                     </tr>
                     @endforelse
                 </tbody>

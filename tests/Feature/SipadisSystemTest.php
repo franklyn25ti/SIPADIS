@@ -295,25 +295,22 @@ class SipadisSystemTest extends TestCase
             'jumlah_diterima'   => 0,
         ]);
 
-        // Terima sebagian Rp 10.000.000
+        // Konfirmasi penerimaan dana keseluruhan dari PKS
         $this->actingAs($pemilik)->put("/penerimaan-pks/{$nota->id}", [
             'tanggal_terima_dana' => now()->toDateString(),
-            'jumlah_masuk'        => 10000000,
-        ])->assertRedirect(route('penerimaan-pks.index'));
-
-        $nota->refresh();
-        $this->assertEquals('diterima_sebagian', $nota->status_penerimaan);
-        $this->assertEquals(4250000.0, $nota->sisa_piutang);
-
-        // Terima pelunasan Rp 4.250.000
-        $this->actingAs($pemilik)->put("/penerimaan-pks/{$nota->id}", [
-            'tanggal_terima_dana' => now()->toDateString(),
-            'jumlah_masuk'        => 4250000,
         ])->assertRedirect(route('penerimaan-pks.index'));
 
         $nota->refresh();
         $this->assertEquals('lunas', $nota->status_penerimaan);
-        $this->assertEquals(0.0, $nota->sisa_piutang);
+        $this->assertEquals(14250000.0, (float) $nota->jumlah_diterima);
+
+        // Uji reset penerimaan dana PKS
+        $this->actingAs($pemilik)->post("/penerimaan-pks/{$nota->id}/reset")
+            ->assertRedirect(route('penerimaan-pks.index'));
+
+        $nota->refresh();
+        $this->assertEquals('belum_diterima', $nota->status_penerimaan);
+        $this->assertEquals(0.0, (float) $nota->jumlah_diterima);
     }
 
     public function test_rekonsiliasi_laporan_laba_rugi_arus_kas_dan_dashboard(): void

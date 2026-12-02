@@ -46,15 +46,13 @@
                 <thead>
                     <tr>
                         <th class="text-center">#</th>
-                        <th>No. Nota Timbang</th>
-                        <th>Kode Pengiriman & PKS</th>
-                        <th class="text-end">Total Kirim (kg)</th>
-                        <th class="text-end">Bruto / Tara (kg)</th>
+                        <th>Nota &amp; PKS</th>
+                        <th class="text-end">Kirim (kg)</th>
+                        <th class="text-end">Bruto / Tara</th>
                         <th class="text-end">Netto (kg)</th>
                         <th class="text-end">Rafaksi (kg)</th>
-                        <th class="text-end">Berat Dibayar (kg)</th>
-                        <th class="text-center">Indikator Selisih Berat</th>
-                        <th class="text-end">Harga Jual</th>
+                        <th class="text-end">Dibayar (kg)</th>
+                        <th class="text-center">Selisih Berat</th>
                         <th class="text-end">Nilai Penjualan</th>
                         <th class="text-center">Aksi</th>
                     </tr>
@@ -68,17 +66,8 @@
                     @endphp
                     <tr>
                         <td class="text-center text-muted">{{ $loop->iteration }}</td>
-                        <td class="fw-bold text-primary">{{ $item->no_nota_timbang }}</td>
-                        <td>
-                            <div class="fw-semibold">
-                                @if($item->pengiriman)
-                                    <a href="{{ route('pengiriman-tbs.show', $item->pengiriman_id) }}" class="text-decoration-none">
-                                        {{ $item->pengiriman->no_surat_jalan }}
-                                    </a>
-                                @else
-                                    -
-                                @endif
-                            </div>
+                        <td style="min-width: 165px;">
+                            <div class="fw-bold text-primary text-nowrap">{{ $item->no_nota_timbang }}</div>
                             <div class="small text-muted">
                                 {{ $item->pengiriman?->pks?->nama ?? '-' }}
                                 ({{ $item->pengiriman?->tanggal_kirim?->format('d/m/Y') ?? '-' }})
@@ -105,20 +94,24 @@
                                 <span class="badge bg-secondary">0,00 kg (Sesuai)</span>
                             @endif
                         </td>
-                        <td class="text-end">Rp {{ number_format($item->harga_jual, 0, ',', '.') }}</td>
-                        <td class="text-end fw-bold text-success">Rp {{ number_format($item->nilai_penjualan, 0, ',', '.') }}</td>
-                        <td class="text-center">
-                            <a href="{{ route('hasil-timbang-pks.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                            <form action="{{ route('hasil-timbang-pks.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus nota timbang {{ $item->no_nota_timbang }} ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                            </form>
+                        <td class="text-end">
+                            <div class="fw-bold text-success">Rp {{ number_format($item->nilai_penjualan, 0, ',', '.') }}</div>
+                            <div class="small text-muted">@ Rp {{ number_format($item->harga_jual, 0, ',', '.') }}/kg</div>
+                        </td>
+                        <td class="text-center q-action-cell">
+                            <div class="q-action-group">
+                                <a href="{{ route('hasil-timbang-pks.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                <form action="{{ route('hasil-timbang-pks.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Hapus nota timbang {{ $item->no_nota_timbang }} ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="12" class="text-center text-muted py-4">Belum ada data nota hasil timbang PKS.</td>
+                        <td colspan="10" class="text-center text-muted py-4">Belum ada data nota hasil timbang PKS.</td>
                     </tr>
                     @endforelse
                 </tbody>

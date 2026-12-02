@@ -36,14 +36,17 @@
     $countPiutangPks      = \App\Models\HasilTimbangPks::where('status_penerimaan', '!=', 'lunas')->count();
 @endphp
 
-    <div class="app-container app-theme-white body-tabs-shadow fixed-sidebar fixed-header">
+    <div class="app-container app-theme-white body-tabs-shadow fixed-sidebar fixed-header" id="appContainer">
+        <!-- Mobile Backdrop -->
+        <div class="m-sidebar-backdrop no-print" id="mSidebarBackdrop"></div>
+
         <!-- Mobile Top Bar (< 992px) -->
         <div class="m-mobile-topbar no-print">
             <a href="{{ url('/') }}" class="m-brand-link">
                 <span class="m-brand-icon"><i class="fa fa-leaf"></i></span>
                 <span class="m-brand-name">SIPADIS</span>
             </a>
-            <button type="button" class="btn btn-sm btn-outline-secondary mobile-toggle-nav">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="mMobileMenuBtn" aria-label="Buka Menu">
                 <i class="fa fa-bars"></i>
             </button>
         </div>
@@ -62,7 +65,7 @@
                                 </span>
                                 <span class="m-brand-name">SIPADIS</span>
                             </a>
-                            <button type="button" class="m-collapse-btn close-sidebar-btn" data-class="closed-sidebar" title="Toggle Sidebar">
+                            <button type="button" class="m-collapse-btn" id="mSidebarToggleBtn" title="Sembunyikan Sidebar">
                                 <i class="fa fa-outdent"></i>
                             </button>
                         </div>
@@ -293,23 +296,28 @@
                 <div class="app-main__inner">
                     <!-- Dynamic Welcome Greeting Header ("Welcome Back, Liam" style) -->
                     <div class="m-welcome-bar no-print">
-                        <div>
-                            <h1 class="m-welcome-title">
-                                {{ $sapaanWaktu }}, Selamat Datang Kembali, {{ $currentUser->name ?? 'Pengelola' }} 👋
-                            </h1>
-                            <div class="m-welcome-sub">
-                                @if($currentUser && $currentUser->isPemilik())
-                                    <span class="m-role-pill m-role-pemilik">
-                                        <i class="fa fa-crown"></i> Sesi Pemilik Usaha
-                                    </span>
-                                    <span>Pantau performa pasokan petani, harga TBS, dan distribusi PKS hari ini.</span>
-                                @else
-                                    <span class="m-role-pill m-role-petugas">
-                                        <i class="fa fa-user-check"></i> Sesi Petugas Operasional
-                                    </span>
-                                    <span>Selamat bertugas! Siap mencatat timbangan pasokan TBS dan pengiriman ke PKS.</span>
-                                @endif
-                                <span class="text-muted">&bull; {{ now()->format('d M Y, H:i') }} WIB</span>
+                        <div class="d-flex align-items-start gap-3">
+                            <button type="button" class="m-expand-sidebar-btn mt-1" id="mDesktopExpandBtn" title="Tampilkan Sidebar">
+                                <i class="fa fa-bars"></i>
+                            </button>
+                            <div>
+                                <h1 class="m-welcome-title">
+                                    {{ $sapaanWaktu }}, Selamat Datang Kembali, {{ $currentUser->name ?? 'Pengelola' }} 👋
+                                </h1>
+                                <div class="m-welcome-sub">
+                                    @if($currentUser && $currentUser->isPemilik())
+                                        <span class="m-role-pill m-role-pemilik">
+                                            <i class="fa fa-crown"></i> Sesi Pemilik Usaha
+                                        </span>
+                                        <span>Pantau performa pasokan petani, harga TBS, dan distribusi PKS hari ini.</span>
+                                    @else
+                                        <span class="m-role-pill m-role-petugas">
+                                            <i class="fa fa-user-check"></i> Sesi Petugas Operasional
+                                        </span>
+                                        <span>Selamat bertugas! Siap mencatat timbangan pasokan TBS dan pengiriman ke PKS.</span>
+                                    @endif
+                                    <span class="text-muted">&bull; {{ now()->format('d M Y, H:i') }} WIB</span>
+                                </div>
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
@@ -343,6 +351,53 @@
             </div>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.getElementById('appContainer');
+            const mobileBtn = document.getElementById('mMobileMenuBtn');
+            const toggleBtn = document.getElementById('mSidebarToggleBtn');
+            const expandBtn = document.getElementById('mDesktopExpandBtn');
+            const backdrop = document.getElementById('mSidebarBackdrop');
+
+            if (!container) return;
+
+            function closeMobileDrawer() {
+                container.classList.remove('sidebar-mobile-open');
+            }
+
+            if (mobileBtn) {
+                mobileBtn.addEventListener('click', function () {
+                    container.classList.toggle('sidebar-mobile-open');
+                });
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener('click', closeMobileDrawer);
+            }
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function () {
+                    if (window.innerWidth < 992) {
+                        closeMobileDrawer();
+                    } else {
+                        container.classList.toggle('m-sidebar-collapsed');
+                    }
+                });
+            }
+
+            if (expandBtn) {
+                expandBtn.addEventListener('click', function () {
+                    container.classList.remove('m-sidebar-collapsed');
+                });
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeMobileDrawer();
+                }
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 

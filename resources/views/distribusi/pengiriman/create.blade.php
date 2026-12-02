@@ -47,7 +47,7 @@
 
             <hr>
 
-            <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <div>
                     <h6 class="fw-bold mb-0">Pilih Pasokan TBS Petani yang Dimuat ke Truk <span class="text-danger">*</span></h6>
                     <small class="text-muted">Centang satu atau beberapa transaksi pasokan TBS yang diangkut dalam pengiriman ini.</small>

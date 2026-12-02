@@ -123,13 +123,15 @@
                                         <span class="badge bg-secondary">Riwayat</span>
                                     @endif
                                 </td>
-                                <td class="text-center">
-                                    <a href="{{ route('harga-beli.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                    <form action="{{ route('harga-beli.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus riwayat harga beli ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                    </form>
+                                <td class="text-center q-action-cell">
+                                    <div class="q-action-group">
+                                        <a href="{{ route('harga-beli.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                        <form action="{{ route('harga-beli.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Hapus riwayat harga beli ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             @empty

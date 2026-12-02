@@ -27,16 +27,19 @@ class PenerimaanPksController extends Controller
         $notaList = $query->orderByDesc('id')->get();
         $pksList = PksPembeli::orderBy('nama')->get();
 
-        $totalNilaiPenjualan = $notaList->sum(fn (HasilTimbangPks $item) => (float) $item->nilai_penjualan);
-        $totalDanaDiterima = $notaList->sum(fn (HasilTimbangPks $item) => (float) $item->jumlah_diterima);
-        $totalSisaPiutang = $notaList->sum(fn (HasilTimbangPks $item) => $item->sisa_piutang);
+        $totalNilaiPenjualan = (float) $notaList->sum('nilai_penjualan');
+        $totalDanaDiterima = (float) $notaList->where('status_penerimaan', 'lunas')->sum('jumlah_diterima');
+        $notaMenunggu = $notaList->where('status_penerimaan', '!=', 'lunas');
+        $totalMenungguPencairan = (float) $notaMenunggu->sum('nilai_penjualan');
+        $jumlahNotaMenunggu = $notaMenunggu->count();
 
         return view('keuangan.penerimaan-pks.index', compact(
             'notaList',
             'pksList',
             'totalNilaiPenjualan',
             'totalDanaDiterima',
-            'totalSisaPiutang'
+            'totalMenungguPencairan',
+            'jumlahNotaMenunggu'
         ));
     }
 
@@ -51,30 +54,20 @@ class PenerimaanPksController extends Controller
     {
         $validated = $request->validate([
             'tanggal_terima_dana' => 'required|date',
-            'jumlah_masuk'        => 'required|numeric|gt:0',
         ]);
 
-        $statusBaru = DB::transaction(function () use ($validated, $hasil_timbang_pks) {
+        DB::transaction(function () use ($validated, $hasil_timbang_pks) {
             $nota = HasilTimbangPks::lockForUpdate()->findOrFail($hasil_timbang_pks->id);
 
-            $totalDiterima = round((float) $nota->jumlah_diterima + (float) $validated['jumlah_masuk'], 2);
-            $status = $totalDiterima >= round((float) $nota->nilai_penjualan, 2)
-                ? 'lunas'
-                : 'diterima_sebagian';
-
             $nota->update([
-                'jumlah_diterima'     => $totalDiterima,
+                'jumlah_diterima'     => $nota->nilai_penjualan,
                 'tanggal_terima_dana' => $validated['tanggal_terima_dana'],
-                'status_penerimaan'   => $status,
+                'status_penerimaan'   => 'lunas',
             ]);
-
-            return $status;
         });
 
-        $labelStatus = $statusBaru === 'lunas' ? 'Lunas' : 'Diterima Sebagian';
-
         return redirect()->route('penerimaan-pks.index')
-            ->with('success', "Penerimaan dana PKS berhasil dicatat. Status piutang nota menjadi {$labelStatus}.");
+            ->with('success', 'Penerimaan dana penjualan dari PKS berhasil dikonfirmasi penuh.');
     }
 
     public function reset(HasilTimbangPks $hasil_timbang_pks)
@@ -86,6 +79,6 @@ class PenerimaanPksController extends Controller
         ]);
 
         return redirect()->route('penerimaan-pks.index')
-            ->with('success', 'Data penerimaan dana nota PKS berhasil direset.');
+            ->with('success', 'Status penerimaan dana nota PKS berhasil direset menjadi Belum Diterima.');
     }
 }
