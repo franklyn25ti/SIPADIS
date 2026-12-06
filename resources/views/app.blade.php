@@ -29,7 +29,6 @@
         default                   => 'Selamat Malam',
     };
 
-    $sidebarHargaAktif    = \App\Models\HargaBeli::getHargaAktif();
     $countPetaniAktif     = \App\Models\Petani::where('status_aktif', true)->count();
     $countPasokanBelum    = \App\Models\PasokanTbs::where('status_pembayaran', '!=', 'lunas')->count();
     $countPengirimanAktif = \App\Models\PengirimanTbs::where('status_pengiriman', 'dikirim')->count();
@@ -43,7 +42,6 @@
         <!-- Mobile Top Bar (< 992px) -->
         <div class="m-mobile-topbar no-print">
             <a href="{{ url('/') }}" class="m-brand-link">
-                <span class="m-brand-icon"><i class="fa fa-leaf"></i></span>
                 <span class="m-brand-name">SIPADIS</span>
             </a>
             <button type="button" class="btn btn-sm btn-outline-secondary" id="mMobileMenuBtn" aria-label="Buka Menu">
@@ -57,36 +55,15 @@
                 <div class="scrollbar-sidebar">
                     <!-- Top & Middle Navigation Wrapper -->
                     <div>
-                        <!-- 1. Top Brand Logo + Collapse Button -->
+                        <!-- 1. Top Brand Wordmark + Collapse Button -->
                         <div class="m-brand-row">
                             <a href="{{ url('/') }}" class="m-brand-link">
-                                <span class="m-brand-icon">
-                                    <i class="fa fa-leaf"></i>
-                                </span>
                                 <span class="m-brand-name">SIPADIS</span>
                             </a>
                             <button type="button" class="m-collapse-btn" id="mSidebarToggleBtn" title="Sembunyikan Sidebar">
                                 <i class="fa fa-outdent"></i>
                             </button>
                         </div>
-
-                        <!-- 2. Store / Operational Unit Switcher Box ("Acme Store" equivalent) -->
-                        <a href="{{ $currentUser && $currentUser->isPemilik() ? route('harga-beli.index') : route('pasokan-tbs.index') }}" class="m-store-switcher">
-                            <div class="m-store-left">
-                                <i class="fa fa-store m-store-icon"></i>
-                                <div>
-                                    <div class="m-store-title">RAM Sawit SIPADIS</div>
-                                    <span class="m-store-sub">
-                                        @if($sidebarHargaAktif)
-                                            TBS: Rp {{ number_format($sidebarHargaAktif->harga_tbs, 0, ',', '.') }}/kg
-                                        @else
-                                            Unit Pengepul Utama
-                                        @endif
-                                    </span>
-                                </div>
-                            </div>
-                            <i class="fa fa-sort text-muted small"></i>
-                        </a>
 
                         <!-- 3. Primary Navigation Menu -->
                         <ul class="m-nav-list">

@@ -61,7 +61,9 @@ body {
 /* Full-Height Left Sidebar (Merivo Structure) */
 .app-sidebar {
     background-color: var(--m-sidebar-bg) !important;
+    flex: 0 0 265px !important;
     width: 265px !important;
+    min-width: 265px !important;
     border-right: 1px solid var(--m-sidebar-border) !important;
     box-shadow: none !important;
     position: fixed !important;
@@ -69,6 +71,7 @@ body {
     bottom: 0 !important;
     left: 0 !important;
     height: 100vh !important;
+    margin-top: 0 !important;
     z-index: 1035;
     display: flex !important;
     flex-direction: column !important;
@@ -95,12 +98,14 @@ body {
     padding: 18px 16px;
 }
 
-/* 1. Top Brand Row (Merivo Logo + Collapse Icon) */
+/* 1. Top Brand Wordmark + Collapse Icon */
 .m-brand-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 2px 6px 14px;
+    padding: 6px 8px 16px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--m-sidebar-border);
 }
 
 .m-brand-link {
@@ -125,9 +130,10 @@ body {
 
 .m-brand-name {
     font-weight: 800;
-    font-size: 1.2rem;
+    font-size: 1.45rem;
     color: #111827;
-    letter-spacing: -0.02em;
+    letter-spacing: 0.04em;
+    line-height: 1;
 }
 
 .m-collapse-btn {
@@ -150,54 +156,7 @@ body {
     color: #111827;
 }
 
-/* 2. Store / Unit Switcher Pill ("Acme Store" box in Merivo) */
-.m-store-switcher {
-    background-color: var(--m-surface-pill);
-    border: 1px solid #e2e5ec;
-    border-radius: 12px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 18px;
-    text-decoration: none;
-    color: #111827;
-    transition: all 0.15s ease;
-}
-
-.m-store-switcher:hover {
-    background-color: #e5e8ef;
-    color: #111827;
-}
-
-.m-store-switcher .m-store-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
-.m-store-switcher .m-store-icon {
-    color: #374151;
-    font-size: 0.95rem;
-}
-
-.m-store-switcher .m-store-title {
-    font-weight: 700;
-    font-size: 0.86rem;
-    color: #111827;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.m-store-switcher .m-store-sub {
-    font-size: 0.72rem;
-    color: #6b7280;
-    display: block;
-}
-
-/* 3. Sidebar Navigation List (Merivo Style) */
+/* 2. Sidebar Navigation List (Merivo Style) */
 .m-nav-list {
     list-style: none;
     padding: 0;
