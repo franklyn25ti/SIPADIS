@@ -72,7 +72,7 @@
             <span class="q-kpi-icon"><i class="fa fa-truck"></i></span>
             <div class="q-kpi-label">Total Berat Kirim (Pengepul)</div>
             <div class="q-kpi-value">{{ number_format($totalKirim, 2, ',', '.') }} <span class="fs-6 fw-normal">kg</span></div>
-            <div class="q-kpi-trend text-warning">{{ $pengirimanList->count() }} pengiriman</div>
+            <div class="q-kpi-trend text-warning">{{ $pengirimanList->total() }} pengiriman</div>
         </div>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
@@ -127,7 +127,7 @@
                     @forelse($pengirimanList as $row)
                     @php $p = $row['pengiriman']; @endphp
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $pengirimanList->firstItem() + $loop->index }}</td>
                         <td>{{ $p->tanggal_kirim->format('d/m/Y') }}</td>
                         <td class="fw-semibold">{{ $p->pks->nama ?? '-' }}</td>
                         <td>
@@ -184,6 +184,7 @@
                 @endif
             </table>
         </div>
+        {{ $pengirimanList->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

@@ -110,7 +110,7 @@
                         <tbody>
                             @forelse($hargaList as $item)
                             <tr>
-                                <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                                <td class="text-center text-muted">{{ $hargaList->firstItem() + $loop->index }}</td>
                                 <td class="fw-semibold">{{ $item->tanggal_berlaku->format('d/m/Y') }}</td>
                                 <td class="text-end fw-bold text-success">
                                     Rp {{ number_format($item->harga_tbs, 0, ',', '.') }} / {{ $item->satuan }}
@@ -142,6 +142,7 @@
                         </tbody>
                     </table>
                 </div>
+                {{ $hargaList->onEachSide(1)->links() }}
             </div>
         </div>
     </div>

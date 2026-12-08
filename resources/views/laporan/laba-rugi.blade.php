@@ -92,7 +92,7 @@
         <div class="main-card mb-3 card shadow-sm border-0 h-100">
             <div class="card-header">Laporan Estimasi Laba-Rugi Operasional</div>
             <div class="card-body">
-                <table class="table align-middle mb-0">
+                <table class="table align-middle mb-0" data-client-paginate="10">
                     <tbody>
                         <tr>
                             <td class="fw-semibold">Pendapatan Penjualan TBS ke PKS</td>
@@ -134,7 +134,7 @@
         <div class="main-card mb-3 card shadow-sm border-0 h-100">
             <div class="card-header">Laporan Arus Kas (Cash Flow)</div>
             <div class="card-body d-flex flex-column justify-content-between">
-                <table class="table align-middle mb-0">
+                <table class="table align-middle mb-0" data-client-paginate="10">
                     <tbody>
                         <tr class="table-light">
                             <td colspan="2" class="fw-bold small text-muted text-uppercase">Arus Kas Masuk (Cash In)</td>

@@ -24,7 +24,7 @@ class PetaniController extends Controller
             $query->where('status_aktif', (bool) $request->input('status_aktif'));
         }
 
-        $petanis = $query->latest()->get();
+        $petanis = $query->latest()->paginate(10)->withQueryString();
 
         return view('petani.index', compact('petanis'));
     }

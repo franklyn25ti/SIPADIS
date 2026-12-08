@@ -38,7 +38,7 @@
             <div class="q-kpi-value">Rp {{ number_format($totalBiaya, 0, ',', '.') }}</div>
             <div class="q-kpi-trend text-warning">
                 <i class="fa fa-list"></i>
-                <span>{{ $biayaList->count() }} transaksi tercatat</span>
+                <span>{{ $biayaList->total() }} transaksi tercatat</span>
             </div>
         </div>
     </div>
@@ -118,7 +118,7 @@
                 <tbody>
                     @forelse($biayaList as $item)
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $biayaList->firstItem() + $loop->index }}</td>
                         <td>{{ $item->tanggal->format('d/m/Y') }}</td>
                         <td>
                             @if($item->kategori === 'Bahan Bakar (BBM)')
@@ -169,6 +169,7 @@
                 @endif
             </table>
         </div>
+        {{ $biayaList->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

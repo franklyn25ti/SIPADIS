@@ -20,7 +20,7 @@ class PksPembeliController extends Controller
             });
         }
 
-        $pksList = $query->latest()->get();
+        $pksList = $query->latest()->paginate(10)->withQueryString();
 
         return view('pks.index', compact('pksList'));
     }

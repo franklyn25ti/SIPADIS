@@ -85,7 +85,7 @@
                 <tbody>
                     @forelse($pasokanList as $item)
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $pasokanList->firstItem() + $loop->index }}</td>
                         <td>{{ $item->tanggal->format('d/m/Y') }}</td>
                         <td class="fw-semibold">{{ $item->petani->nama_petani ?? '-' }}</td>
                         <td class="text-end fw-bold">{{ number_format($item->berat_netto, 2, ',', '.') }}</td>
@@ -122,15 +122,16 @@
                 <tfoot class="table-light fw-bold">
                     <tr>
                         <td colspan="3" class="text-end">Total:</td>
-                        <td class="text-end">{{ number_format($pasokanList->sum('berat_netto'), 2, ',', '.') }} kg</td>
+                        <td class="text-end">{{ number_format($totalBeratNetto, 2, ',', '.') }} kg</td>
                         <td></td>
-                        <td class="text-end text-success">Rp {{ number_format($pasokanList->sum('nilai_pembelian'), 0, ',', '.') }}</td>
+                        <td class="text-end text-success">Rp {{ number_format($totalNilaiPembelian, 0, ',', '.') }}</td>
                         <td colspan="3"></td>
                     </tr>
                 </tfoot>
                 @endif
             </table>
         </div>
+        {{ $pasokanList->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

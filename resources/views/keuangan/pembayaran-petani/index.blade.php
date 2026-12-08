@@ -124,7 +124,7 @@
                 <tbody>
                     @forelse($tagihanList as $item)
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $tagihanList->firstItem() + $loop->index }}</td>
                         <td class="text-nowrap">{{ $item->tanggal->format('d/m/Y') }}</td>
                         <td class="fw-semibold">{{ $item->petani->nama_petani ?? '-' }}</td>
                         <td class="text-end">{{ number_format($item->berat_netto, 2, ',', '.') }} kg</td>
@@ -154,6 +154,7 @@
                 </tbody>
             </table>
         </div>
+        {{ $tagihanList->onEachSide(1)->links() }}
     </div>
 </div>
 
@@ -177,7 +178,7 @@
                 <tbody>
                     @forelse($riwayatPembayaran as $bayar)
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $riwayatPembayaran->firstItem() + $loop->index }}</td>
                         <td class="text-nowrap">{{ $bayar->tanggal_bayar->format('d/m/Y') }}</td>
                         <td class="fw-semibold">{{ $bayar->pasokan?->petani?->nama_petani ?? '-' }}</td>
                         <td><span class="badge bg-info">{{ $bayar->metode_pembayaran }}</span></td>
@@ -201,6 +202,7 @@
                 </tbody>
             </table>
         </div>
+        {{ $riwayatPembayaran->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

@@ -25,18 +25,19 @@ class BiayaOperasionalController extends Controller
             $query->where('kategori', $request->input('kategori'));
         }
 
-        $biayaList = $query->orderByDesc('tanggal')->orderByDesc('id')->get();
-        $kategoriList = BiayaOperasional::KATEGORI_LIST;
-
-        $totalBiaya = (float) $biayaList->sum('jumlah');
-        $totalUpah = (float) $biayaList->whereIn('kategori', [
+        $allBiaya = (clone $query)->get();
+        $totalBiaya = (float) $allBiaya->sum('jumlah');
+        $totalUpah = (float) $allBiaya->whereIn('kategori', [
             'Upah Sopir / Ongkos Angkut',
             'Upah Buruh Bongkar Muat',
         ])->sum('jumlah');
-        $totalBbmPerawatan = (float) $biayaList->whereIn('kategori', [
+        $totalBbmPerawatan = (float) $allBiaya->whereIn('kategori', [
             'Bahan Bakar (BBM)',
             'Perawatan Armada & Lain-lain',
         ])->sum('jumlah');
+
+        $biayaList = $query->orderByDesc('tanggal')->orderByDesc('id')->paginate(10)->withQueryString();
+        $kategoriList = BiayaOperasional::KATEGORI_LIST;
 
         return view('keuangan.operasional.index', compact(
             'biayaList',

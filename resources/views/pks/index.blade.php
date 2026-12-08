@@ -58,7 +58,7 @@
                 <tbody>
                     @forelse($pksList as $item)
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $pksList->firstItem() + $loop->index }}</td>
                         <td class="fw-bold">{{ $item->nama }}</td>
                         <td>{{ $item->no_kontak ?? '-' }}</td>
                         <td>{{ $item->alamat ?? '-' }}</td>
@@ -82,6 +82,7 @@
                 </tbody>
             </table>
         </div>
+        {{ $pksList->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

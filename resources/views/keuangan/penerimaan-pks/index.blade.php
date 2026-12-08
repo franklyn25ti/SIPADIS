@@ -118,7 +118,7 @@
                 <tbody>
                     @forelse($notaList as $nota)
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $notaList->firstItem() + $loop->index }}</td>
                         <td style="min-width: 165px;">
                             <div class="fw-bold text-primary text-nowrap">{{ $nota->no_nota_timbang }}</div>
                             <div class="small text-muted">{{ $nota->pengiriman?->pks?->nama ?? '-' }}</div>
@@ -158,6 +158,7 @@
                 </tbody>
             </table>
         </div>
+        {{ $notaList->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

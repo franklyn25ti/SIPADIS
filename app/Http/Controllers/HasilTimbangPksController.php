@@ -13,7 +13,8 @@ class HasilTimbangPksController extends Controller
     {
         $hasilTimbangList = HasilTimbangPks::with(['pengiriman.pks', 'pengiriman.detailPengiriman.pasokan.petani'])
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         $pengirimanDikirim = PengirimanTbs::with(['pks', 'detailPengiriman'])
             ->where('status_pengiriman', 'dikirim')

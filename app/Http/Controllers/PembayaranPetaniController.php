@@ -25,18 +25,23 @@ class PembayaranPetaniController extends Controller
             $tagihanQuery->where('status_pembayaran', $request->input('status_pembayaran'));
         }
 
-        $tagihanList = $tagihanQuery->orderByDesc('tanggal')->orderByDesc('id')->get();
+        $allTagihan = (clone $tagihanQuery)->get();
+        $totalTagihanBelumLunas = $allTagihan->sum(fn (PasokanTbs $item) => $item->sisa_tagihan);
+        $jumlahTagihanAktif = $allTagihan->count();
+        $totalSudahDibayar = (float) PembayaranPetani::sum('jumlah_bayar');
+
+        $tagihanList = $tagihanQuery->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->paginate(10, ['*'], 'tagihan_page')
+            ->withQueryString();
 
         $riwayatPembayaran = PembayaranPetani::with(['pasokan.petani'])
             ->orderByDesc('tanggal_bayar')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(10, ['*'], 'riwayat_page')
+            ->withQueryString();
 
         $petaniList = Petani::orderBy('nama_petani')->get();
-
-        $totalTagihanBelumLunas = $tagihanList->sum(fn (PasokanTbs $item) => $item->sisa_tagihan);
-        $jumlahTagihanAktif = $tagihanList->count();
-        $totalSudahDibayar = (float) PembayaranPetani::sum('jumlah_bayar');
 
         return view('keuangan.pembayaran-petani.index', compact(
             'tagihanList',

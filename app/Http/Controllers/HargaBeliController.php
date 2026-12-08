@@ -11,7 +11,8 @@ class HargaBeliController extends Controller
     {
         $hargaList = HargaBeli::orderByDesc('tanggal_berlaku')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         $hargaAktif = HargaBeli::getHargaAktif();
 

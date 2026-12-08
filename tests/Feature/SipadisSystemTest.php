@@ -426,4 +426,106 @@ class SipadisSystemTest extends TestCase
             $this->assertNotEmpty($csvResponse->streamedContent());
         }
     }
+
+    public function test_user_can_update_profile_name_and_photo(): void
+    {
+        Storage::fake('public');
+
+        $petugas = $this->createUser('petugas');
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $avatar = UploadedFile::fake()->createWithContent('avatar.png', $pngBytes);
+
+        $this->actingAs($petugas)
+            ->get(route('profile.edit'))
+            ->assertStatus(200)
+            ->assertSee($petugas->name);
+
+        $this->actingAs($petugas)
+            ->put(route('profile.update'), [
+                'name' => 'Budi Petugas Baru',
+                'foto_profil' => $avatar,
+            ])
+            ->assertRedirect(route('profile.edit'));
+
+        $petugas->refresh();
+        $this->assertEquals('Budi Petugas Baru', $petugas->name);
+        $this->assertNotNull($petugas->foto_profil);
+        Storage::disk('public')->assertExists($petugas->foto_profil);
+
+        $savedPath = $petugas->foto_profil;
+
+        $this->actingAs($petugas)
+            ->put(route('profile.update'), [
+                'name' => 'Budi Petugas Final',
+                'hapus_foto' => '1',
+            ])
+            ->assertRedirect(route('profile.edit'));
+
+        $petugas->refresh();
+        $this->assertEquals('Budi Petugas Final', $petugas->name);
+        $this->assertNull($petugas->foto_profil);
+        Storage::disk('public')->assertMissing($savedPath);
+    }
+
+    public function test_login_page_renders_without_demo_account_box(): void
+    {
+        $response = $this->get('/login');
+        $response->assertStatus(200);
+        $response->assertSee('Masuk ke SIPADIS');
+        $response->assertDontSee('Akun Demo Pengujian');
+    }
+
+    public function test_tabel_memisahkan_baris_melebihi_10_ke_halaman_kedua(): void
+    {
+        $pemilik = $this->createUser('pemilik');
+
+        for ($i = 1; $i <= 12; $i++) {
+            $petani = Petani::create([
+                'nama_petani'  => sprintf('Petani Paginasi %02d', $i),
+                'status_aktif' => true,
+            ]);
+
+            PasokanTbs::create([
+                'no_transaksi'      => sprintf('PSK-PAG-%03d', $i),
+                'tanggal'           => now()->toDateString(),
+                'petani_id'         => $petani->id,
+                'berat_timbang'     => 100,
+                'potongan'          => 0,
+                'berat_netto'       => 100,
+                'harga_beli'        => 2500,
+                'nilai_pembelian'   => 250000,
+                'status_pembayaran' => 'belum_dibayar',
+                'user_id'           => $pemilik->id,
+            ]);
+        }
+
+        // Petani halaman 1 = 10 baris, halaman 2 = 2 baris (dimulai dari nomor 11)
+        $petaniPage1 = $this->actingAs($pemilik)->get('/petani');
+        $petaniPage1->assertStatus(200);
+        $this->assertCount(10, $petaniPage1->viewData('petanis'));
+
+        $petaniPage2 = $this->actingAs($pemilik)->get('/petani?page=2');
+        $petaniPage2->assertStatus(200);
+        $petaniPaginator = $petaniPage2->viewData('petanis');
+        $this->assertCount(2, $petaniPaginator);
+        $this->assertEquals(11, $petaniPaginator->firstItem());
+
+        // Pasokan TBS halaman 1 = 10 baris dengan grand total 12 baris, halaman 2 = 2 baris
+        $pasokanPage1 = $this->actingAs($pemilik)->get('/pasokan-tbs');
+        $pasokanPage1->assertStatus(200);
+        $this->assertCount(10, $pasokanPage1->viewData('pasokanList'));
+        $pasokanPage1->assertViewHas('totalBeratNetto', 1200.0);
+        $pasokanPage1->assertViewHas('totalNilaiPembelian', 3000000.0);
+
+        $pasokanPage2 = $this->actingAs($pemilik)->get('/pasokan-tbs?page=2');
+        $pasokanPage2->assertStatus(200);
+        $this->assertCount(2, $pasokanPage2->viewData('pasokanList'));
+
+        // Laporan pasokan memisahkan halaman ke-2 tanpa memotong total ringkasan
+        $laporanPage2 = $this->actingAs($pemilik)->get('/laporan/pasokan?pasokan_page=2');
+        $laporanPage2->assertStatus(200);
+        $this->assertCount(2, $laporanPage2->viewData('pasokanList'));
+        $laporanPage2->assertViewHas('totalBerat', 1200.0);
+        $laporanPage2->assertViewHas('totalPembelian', 3000000.0);
+    }
 }

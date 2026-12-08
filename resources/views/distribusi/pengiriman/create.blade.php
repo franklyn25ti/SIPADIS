@@ -59,7 +59,7 @@
             </div>
 
             <div class="table-responsive border rounded mb-3">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0" data-client-paginate="10">
                     <thead class="table-light">
                         <tr>
                             <th class="text-center" style="width: 55px;">

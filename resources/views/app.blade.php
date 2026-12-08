@@ -21,7 +21,10 @@
 <body>
 @php
     $currentUser = auth()->user();
-    $hour = (int) now()->format('H');
+    $waktuAcuan = session('login_at')
+        ? \Carbon\Carbon::parse(session('login_at'))->timezone('Asia/Jakarta')
+        : now('Asia/Jakarta');
+    $hour = (int) $waktuAcuan->format('H');
     $sapaanWaktu = match (true) {
         $hour >= 4 && $hour < 11  => 'Selamat Pagi',
         $hour >= 11 && $hour < 15 => 'Selamat Siang',
@@ -221,22 +224,30 @@
 
                     <!-- 6. Bottom User Profile + Settings + Log Out Box (Merivo Bottom-Left Card) -->
                     <div class="m-sidebar-footer">
-                        <div class="m-user-card">
-                            <div class="m-user-info">
-                                <img src="{{ asset('template/assets/images/avatars/1.jpg') }}" alt="User" class="m-user-avatar">
-                                <div class="overflow-hidden">
-                                    <div class="m-user-name">{{ $currentUser->name ?? 'Admin Pengepul' }}</div>
-                                    <div class="m-user-role">
-                                        @if($currentUser)
+                        @auth
+                            <a href="{{ route('profile.edit') }}" class="m-user-card {{ request()->routeIs('profile.*') ? 'active' : '' }}" title="Ubah Nama & Foto Profil">
+                                <div class="m-user-info">
+                                    <img src="{{ $currentUser->foto_profil_url }}" alt="Foto Profil" class="m-user-avatar">
+                                    <div class="overflow-hidden">
+                                        <div class="m-user-name">{{ $currentUser->name }}</div>
+                                        <div class="m-user-role">
                                             {{ $currentUser->isPemilik() ? 'Pemilik Usaha (Admin)' : 'Petugas Operasional' }}
-                                        @else
-                                            Pengelola SIPADIS
-                                        @endif
+                                        </div>
+                                    </div>
+                                </div>
+                                <i class="fa fa-pen text-muted small"></i>
+                            </a>
+                        @else
+                            <div class="m-user-card">
+                                <div class="m-user-info">
+                                    <img src="{{ asset('template/assets/images/avatars/1.jpg') }}" alt="Foto Profil" class="m-user-avatar">
+                                    <div class="overflow-hidden">
+                                        <div class="m-user-name">Admin Pengepul</div>
+                                        <div class="m-user-role">Pengelola SIPADIS</div>
                                     </div>
                                 </div>
                             </div>
-                            <i class="fa fa-sort text-muted small"></i>
-                        </div>
+                        @endauth
 
                         @if(!$currentUser || $currentUser->isPemilik())
                             <a href="{{ route('harga-beli.index') }}" class="m-footer-action">
@@ -284,7 +295,7 @@
                                 <div class="m-welcome-sub">
                                     @if($currentUser && $currentUser->isPemilik())
                                         <span class="m-role-pill m-role-pemilik">
-                                            <i class="fa fa-crown"></i> Sesi Pemilik Usaha
+                                            Sesi Pemilik Usaha
                                         </span>
                                         <span>Pantau performa pasokan petani, harga TBS, dan distribusi PKS hari ini.</span>
                                     @else
@@ -293,7 +304,7 @@
                                         </span>
                                         <span>Selamat bertugas! Siap mencatat timbangan pasokan TBS dan pengiriman ke PKS.</span>
                                     @endif
-                                    <span class="text-muted">&bull; {{ now()->format('d M Y, H:i') }} WIB</span>
+                                    <span class="text-muted">&bull; {{ $waktuAcuan->format('d M Y, H:i') }} WIB</span>
                                 </div>
                             </div>
                         </div>
@@ -306,22 +317,6 @@
                             </form>
                         </div>
                     </div>
-
-                    <!-- Flash Welcome Banner Right After Login -->
-                    @if(session('login_welcome'))
-                        <div class="m-session-welcome-alert alert-dismissible fade show no-print" role="alert">
-                            <div class="d-flex align-items-center gap-3">
-                                <span class="m-brand-icon" style="width: 38px; height: 38px; flex-shrink: 0;">
-                                    <i class="fa fa-hand-sparkles"></i>
-                                </span>
-                                <div>
-                                    <div class="fw-bold text-dark">{{ session('login_welcome') }}</div>
-                                    <div class="small text-muted">Sesi Anda telah aktif dan seluruh modul sesuai hak akses Anda siap digunakan.</div>
-                                </div>
-                            </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    @endif
 
                     @yield('content')
                 </div>
@@ -372,6 +367,63 @@
                 if (e.key === 'Escape') {
                     closeMobileDrawer();
                 }
+            });
+
+            // Client-side 10-row pagination for interactive/detail tables
+            document.querySelectorAll('table[data-client-paginate]').forEach(function (table) {
+                const perPage = parseInt(table.getAttribute('data-client-paginate'), 10) || 10;
+                const tbody = table.tBodies && table.tBodies[0];
+                if (!tbody) return;
+
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(function (row) {
+                    return !(row.cells.length === 1 && row.cells[0].hasAttribute('colspan'));
+                });
+
+                if (rows.length <= perPage) return;
+
+                let currentPage = 1;
+                const totalPages = Math.ceil(rows.length / perPage);
+                const wrapper = table.closest('.table-responsive') || table;
+                const navContainer = document.createElement('div');
+                navContainer.className = 'q-pagination-bar no-print';
+                wrapper.parentNode.insertBefore(navContainer, wrapper.nextSibling);
+
+                function renderPage(page) {
+                    currentPage = Math.max(1, Math.min(totalPages, page));
+                    const start = (currentPage - 1) * perPage;
+                    const end = Math.min(start + perPage, rows.length);
+
+                    rows.forEach(function (row, idx) {
+                        row.style.display = (idx >= start && idx < end) ? '' : 'none';
+                    });
+
+                    let pagesHtml = '';
+                    pagesHtml += '<li class="page-item ' + (currentPage === 1 ? 'disabled' : '') + '">'
+                        + '<button type="button" class="page-link" data-page="' + (currentPage - 1) + '" aria-label="Sebelumnya">&lsaquo;</button></li>';
+
+                    for (let p = 1; p <= totalPages; p++) {
+                        pagesHtml += '<li class="page-item ' + (p === currentPage ? 'active' : '') + '">'
+                            + '<button type="button" class="page-link" data-page="' + p + '">' + p + '</button></li>';
+                    }
+
+                    pagesHtml += '<li class="page-item ' + (currentPage === totalPages ? 'disabled' : '') + '">'
+                        + '<button type="button" class="page-link" data-page="' + (currentPage + 1) + '" aria-label="Berikutnya">&rsaquo;</button></li>';
+
+                    navContainer.innerHTML =
+                        '<div class="q-pagination-info">Menampilkan <strong>' + (start + 1) + '&ndash;' + end + '</strong> dari <strong>' + rows.length + '</strong> data</div>'
+                        + '<nav aria-label="Navigasi Halaman Tabel"><ul class="pagination q-pagination mb-0">' + pagesHtml + '</ul></nav>';
+
+                    navContainer.querySelectorAll('button[data-page]').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            const targetPage = parseInt(btn.getAttribute('data-page'), 10);
+                            if (targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
+                                renderPage(targetPage);
+                            }
+                        });
+                    });
+                }
+
+                renderPage(1);
             });
         });
     </script>

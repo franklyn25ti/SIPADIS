@@ -67,7 +67,7 @@
                 <tbody>
                     @forelse($petanis as $item)
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $petanis->firstItem() + $loop->index }}</td>
                         <td class="fw-bold">{{ $item->nama_petani }}</td>
                         <td>{{ $item->no_hp ?? '-' }}</td>
                         <td>{{ $item->alamat ?? '-' }}</td>
@@ -98,6 +98,7 @@
                 </tbody>
             </table>
         </div>
+        {{ $petanis->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

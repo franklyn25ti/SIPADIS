@@ -84,7 +84,7 @@
                         $selisih = $beratDibayar !== null ? ($beratDibayar - $totalDimuat) : null;
                     @endphp
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $pengirimanList->firstItem() + $loop->index }}</td>
                         <td class="text-nowrap">{{ $item->tanggal_kirim->format('d/m/Y') }}</td>
                         <td class="fw-semibold" style="min-width: 130px;">{{ $item->pks->nama ?? '-' }}</td>
                         <td style="min-width: 130px;">
@@ -143,6 +143,7 @@
                 </tbody>
             </table>
         </div>
+        {{ $pengirimanList->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

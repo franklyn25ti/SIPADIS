@@ -388,7 +388,7 @@
                 </a>
             </div>
             <div class="table-responsive">
-                <table class="table align-middle mb-0">
+                <table class="table align-middle mb-0" data-client-paginate="10">
                     <thead>
                         <tr>
                             <th>Petani Mitra</th>

@@ -12,6 +12,7 @@ use App\Http\Controllers\PenerimaanPksController;
 use App\Http\Controllers\PengirimanTbsController;
 use App\Http\Controllers\PetaniController;
 use App\Http\Controllers\PksPembeliController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -23,6 +24,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
 
     Route::resource('petani', PetaniController::class);
     Route::resource('pks-pembeli', PksPembeliController::class);

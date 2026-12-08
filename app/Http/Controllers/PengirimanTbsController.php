@@ -23,7 +23,7 @@ class PengirimanTbsController extends Controller
             $query->where('pks_id', $request->input('pks_id'));
         }
 
-        $pengirimanList = $query->orderByDesc('tanggal_kirim')->orderByDesc('id')->get();
+        $pengirimanList = $query->orderByDesc('tanggal_kirim')->orderByDesc('id')->paginate(10)->withQueryString();
         $pksList = PksPembeli::orderBy('nama')->get();
 
         return view('distribusi.pengiriman.index', compact('pengirimanList', 'pksList'));

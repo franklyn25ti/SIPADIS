@@ -73,7 +73,7 @@
             <span class="q-kpi-icon"><i class="fa fa-weight-hanging"></i></span>
             <div class="q-kpi-label">Total Tonase Pasokan</div>
             <div class="q-kpi-value">{{ number_format($totalBerat, 2, ',', '.') }} <span class="fs-6 fw-normal">kg</span></div>
-            <div class="q-kpi-trend text-warning">{{ $pasokanList->count() }} transaksi tercatat</div>
+            <div class="q-kpi-trend text-warning">{{ $pasokanList->total() }} transaksi tercatat</div>
         </div>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
@@ -122,7 +122,7 @@
                 <tbody>
                     @forelse($rekapPerPetani as $rekap)
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $rekapPerPetani->firstItem() + $loop->index }}</td>
                         <td class="fw-bold">{{ $rekap['nama_petani'] }}</td>
                         <td class="text-center">{{ $rekap['jumlah_transaksi'] }}x</td>
                         <td class="text-end fw-semibold">{{ number_format($rekap['total_berat'], 2, ',', '.') }} kg</td>
@@ -140,6 +140,7 @@
                 </tbody>
             </table>
         </div>
+        {{ $rekapPerPetani->onEachSide(1)->links() }}
     </div>
 </div>
 
@@ -165,7 +166,7 @@
                 <tbody>
                     @forelse($pasokanList as $item)
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $pasokanList->firstItem() + $loop->index }}</td>
                         <td>{{ $item->tanggal->format('d/m/Y') }}</td>
                         <td class="fw-semibold">{{ $item->petani->nama_petani ?? '-' }}</td>
                         <td class="text-end fw-bold">{{ number_format($item->berat_netto, 2, ',', '.') }}</td>
@@ -204,6 +205,7 @@
                 @endif
             </table>
         </div>
+        {{ $pasokanList->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

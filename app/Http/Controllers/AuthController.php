@@ -26,21 +26,10 @@ class AuthController extends Controller
         if (Auth::attempt([$fieldType => $credentials['login'], 'password' => $credentials['password']], $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            $user = Auth::user();
-            $hour = (int) now()->format('H');
-            $waktu = match (true) {
-                $hour >= 4 && $hour < 11  => 'Selamat Pagi',
-                $hour >= 11 && $hour < 15 => 'Selamat Siang',
-                $hour >= 15 && $hour < 18 => 'Selamat Sore',
-                default                   => 'Selamat Malam',
-            };
+            $loginAt = now('Asia/Jakarta');
+            $request->session()->put('login_at', $loginAt->toIso8601String());
 
-            $pesanPeran = $user->isPemilik()
-                ? 'Anda masuk sebagai Pemilik Usaha (Admin). Pantau harga beli TBS, pengiriman PKS, dan arus transaksi hari ini.'
-                : 'Anda masuk sebagai Petugas Operasional. Selamat bertugas mencatat timbangan pasokan TBS petani dan pengiriman TBS ke PKS.';
-
-            return redirect()->intended(route('dashboard'))
-                ->with('login_welcome', "{$waktu} & Selamat Datang Kembali, {$user->name}! {$pesanPeran}");
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()->withErrors([

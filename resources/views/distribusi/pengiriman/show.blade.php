@@ -69,7 +69,7 @@
 
         <h6 class="fw-bold mb-2">Rincian Muatan Pasokan TBS Petani:</h6>
         <div class="table-responsive mb-3">
-            <table class="table table-bordered align-middle">
+            <table class="table table-bordered align-middle" data-client-paginate="10">
                 <thead class="table-light">
                     <tr>
                         <th class="text-center" style="width: 50px;">No</th>

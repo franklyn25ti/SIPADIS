@@ -65,7 +65,7 @@
                         $selisih = round($beratDibayar - $totalKirim, 2);
                     @endphp
                     <tr>
-                        <td class="text-center text-muted">{{ $loop->iteration }}</td>
+                        <td class="text-center text-muted">{{ $hasilTimbangList->firstItem() + $loop->index }}</td>
                         <td style="min-width: 165px;">
                             <div class="fw-bold text-primary text-nowrap">{{ $item->no_nota_timbang }}</div>
                             <div class="small text-muted">
@@ -117,6 +117,7 @@
                 </tbody>
             </table>
         </div>
+        {{ $hasilTimbangList->onEachSide(1)->links() }}
     </div>
 </div>
 @endsection

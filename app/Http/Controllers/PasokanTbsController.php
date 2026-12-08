@@ -29,10 +29,18 @@ class PasokanTbsController extends Controller
             $query->where('status_pembayaran', $request->input('status_pembayaran'));
         }
 
-        $pasokanList = $query->orderByDesc('tanggal')->orderByDesc('id')->get();
+        $totalBeratNetto = (float) (clone $query)->sum('berat_netto');
+        $totalNilaiPembelian = (float) (clone $query)->sum('nilai_pembelian');
+
+        $pasokanList = $query->orderByDesc('tanggal')->orderByDesc('id')->paginate(10)->withQueryString();
         $petaniList = Petani::orderBy('nama_petani')->get();
 
-        return view('transaksi.pasokan.index', compact('pasokanList', 'petaniList'));
+        return view('transaksi.pasokan.index', compact(
+            'pasokanList',
+            'petaniList',
+            'totalBeratNetto',
+            'totalNilaiPembelian'
+        ));
     }
 
     public function create()

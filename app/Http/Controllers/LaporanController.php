@@ -10,6 +10,8 @@ use App\Models\PengirimanTbs;
 use App\Models\Petani;
 use App\Models\PksPembeli;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\Response;
 
 class LaporanController extends Controller
@@ -17,6 +19,8 @@ class LaporanController extends Controller
     public function pasokan(Request $request)
     {
         $data = $this->getPasokanData($request);
+        $data['rekapPerPetani'] = $this->paginateCollection($data['rekapPerPetani'], $request, 10, 'rekap_page');
+        $data['pasokanList'] = $this->paginateCollection($data['pasokanList'], $request, 10, 'pasokan_page');
         $data['petaniList'] = Petani::orderBy('nama_petani')->get();
 
         return view('laporan.pasokan', $data);
@@ -25,6 +29,7 @@ class LaporanController extends Controller
     public function pengiriman(Request $request)
     {
         $data = $this->getPengirimanData($request);
+        $data['pengirimanList'] = $this->paginateCollection($data['pengirimanList'], $request, 10, 'page');
         $data['pksList'] = PksPembeli::orderBy('nama')->get();
 
         return view('laporan.pengiriman', $data);
@@ -349,5 +354,25 @@ class LaporanController extends Controller
             'kasKeluarOperasional'  => $kasKeluarOperasional,
             'arusKasBersih'         => $arusKasBersih,
         ];
+    }
+
+    /**
+     * Paginasi collection laporan di sisi tampilan tanpa mengubah perhitungan ringkasan & ekspor.
+     */
+    private function paginateCollection(Collection $items, Request $request, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        $page = max(1, (int) $request->input($pageName, 1));
+        $values = $items->values();
+
+        return (new LengthAwarePaginator(
+            $values->forPage($page, $perPage)->values(),
+            $values->count(),
+            $perPage,
+            $page,
+            [
+                'path'     => $request->url(),
+                'pageName' => $pageName,
+            ]
+        ))->withQueryString();
     }
 }

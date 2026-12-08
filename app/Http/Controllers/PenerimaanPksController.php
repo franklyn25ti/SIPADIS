@@ -24,14 +24,15 @@ class PenerimaanPksController extends Controller
             $query->where('status_penerimaan', $request->input('status_penerimaan'));
         }
 
-        $notaList = $query->orderByDesc('id')->get();
-        $pksList = PksPembeli::orderBy('nama')->get();
-
-        $totalNilaiPenjualan = (float) $notaList->sum('nilai_penjualan');
-        $totalDanaDiterima = (float) $notaList->where('status_penerimaan', 'lunas')->sum('jumlah_diterima');
-        $notaMenunggu = $notaList->where('status_penerimaan', '!=', 'lunas');
+        $allNota = (clone $query)->get();
+        $totalNilaiPenjualan = (float) $allNota->sum('nilai_penjualan');
+        $totalDanaDiterima = (float) $allNota->where('status_penerimaan', 'lunas')->sum('jumlah_diterima');
+        $notaMenunggu = $allNota->where('status_penerimaan', '!=', 'lunas');
         $totalMenungguPencairan = (float) $notaMenunggu->sum('nilai_penjualan');
         $jumlahNotaMenunggu = $notaMenunggu->count();
+
+        $notaList = $query->orderByDesc('id')->paginate(10)->withQueryString();
+        $pksList = PksPembeli::orderBy('nama')->get();
 
         return view('keuangan.penerimaan-pks.index', compact(
             'notaList',
