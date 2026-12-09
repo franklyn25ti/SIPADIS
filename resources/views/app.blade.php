@@ -63,8 +63,9 @@
                             <a href="{{ url('/') }}" class="m-brand-link">
                                 <span class="m-brand-name">SIPADIS</span>
                             </a>
-                            <button type="button" class="m-collapse-btn" id="mSidebarToggleBtn" title="Sembunyikan Sidebar">
-                                <i class="fa fa-outdent"></i>
+                            <button type="button" class="m-collapse-btn" id="mSidebarToggleBtn" title="Sembunyikan Sidebar" aria-label="Tutup atau Sembunyikan Sidebar">
+                                <i class="fa fa-outdent m-collapse-icon-desktop"></i>
+                                <i class="fa fa-times m-collapse-icon-mobile"></i>
                             </button>
                         </div>
 
@@ -333,19 +334,43 @@
 
             if (!container) return;
 
+            function openMobileDrawer() {
+                container.classList.add('sidebar-mobile-open');
+                document.body.classList.add('m-drawer-open');
+            }
+
             function closeMobileDrawer() {
                 container.classList.remove('sidebar-mobile-open');
+                document.body.classList.remove('m-drawer-open');
             }
 
             if (mobileBtn) {
                 mobileBtn.addEventListener('click', function () {
-                    container.classList.toggle('sidebar-mobile-open');
+                    if (container.classList.contains('sidebar-mobile-open')) {
+                        closeMobileDrawer();
+                    } else {
+                        openMobileDrawer();
+                    }
                 });
             }
 
             if (backdrop) {
                 backdrop.addEventListener('click', closeMobileDrawer);
             }
+
+            document.querySelectorAll('.app-sidebar a[href]').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (window.innerWidth < 992) {
+                        closeMobileDrawer();
+                    }
+                });
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 992) {
+                    closeMobileDrawer();
+                }
+            });
 
             if (toggleBtn) {
                 toggleBtn.addEventListener('click', function () {
@@ -424,6 +449,130 @@
                 }
 
                 renderPage(1);
+            });
+
+            // Custom responsive dropdown replacement for native <select> popups
+            const customSelects = [];
+
+            function closeAllCustomSelects(exceptWrap) {
+                customSelects.forEach(function (item) {
+                    if (item.wrap !== exceptWrap) {
+                        item.wrap.classList.remove('is-open', 'open-up');
+                        item.trigger.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+
+            document.querySelectorAll('select.form-select, select.q-chart-select').forEach(function (select) {
+                if (select.dataset.nativeSelect !== undefined || select.closest('.q-select-wrap')) return;
+
+                const isPill = select.classList.contains('q-chart-select');
+                const wrap = document.createElement('div');
+                wrap.className = 'q-select-wrap' + (isPill ? ' q-select-wrap--pill' : '');
+
+                select.parentNode.insertBefore(wrap, select);
+                wrap.appendChild(select);
+                select.classList.add('q-select-native');
+                select.setAttribute('tabindex', '-1');
+
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.className = 'q-select-trigger';
+                trigger.setAttribute('aria-haspopup', 'listbox');
+                trigger.setAttribute('aria-expanded', 'false');
+                if (select.getAttribute('aria-label')) {
+                    trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+                }
+
+                const triggerText = document.createElement('span');
+                triggerText.className = 'q-select-trigger-text';
+                const chevron = document.createElement('i');
+                chevron.className = 'fa fa-chevron-down q-select-chevron';
+                trigger.appendChild(triggerText);
+                trigger.appendChild(chevron);
+
+                const menu = document.createElement('div');
+                menu.className = 'q-select-menu';
+                menu.setAttribute('role', 'listbox');
+
+                wrap.appendChild(trigger);
+                wrap.appendChild(menu);
+
+                function renderOptions() {
+                    const selectedOpt = select.options[select.selectedIndex] || select.options[0];
+                    triggerText.textContent = selectedOpt ? selectedOpt.textContent.trim() : '';
+
+                    menu.innerHTML = '';
+                    Array.from(select.options).forEach(function (opt, idx) {
+                        const optBtn = document.createElement('button');
+                        optBtn.type = 'button';
+                        optBtn.className = 'q-select-option' + (idx === select.selectedIndex ? ' is-selected' : '');
+                        optBtn.setAttribute('role', 'option');
+                        optBtn.setAttribute('aria-selected', idx === select.selectedIndex ? 'true' : 'false');
+                        if (opt.disabled) {
+                            optBtn.disabled = true;
+                        }
+
+                        const labelSpan = document.createElement('span');
+                        labelSpan.textContent = opt.textContent.trim();
+                        optBtn.appendChild(labelSpan);
+
+                        if (idx === select.selectedIndex) {
+                            const check = document.createElement('i');
+                            check.className = 'fa fa-check q-select-check';
+                            optBtn.appendChild(check);
+                        }
+
+                        optBtn.addEventListener('click', function () {
+                            if (opt.disabled) return;
+                            const changed = select.selectedIndex !== idx;
+                            select.selectedIndex = idx;
+                            select.value = opt.value;
+                            renderOptions();
+                            wrap.classList.remove('is-open', 'open-up');
+                            trigger.setAttribute('aria-expanded', 'false');
+                            if (changed) {
+                                select.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                        });
+
+                        menu.appendChild(optBtn);
+                    });
+                }
+
+                renderOptions();
+                select.addEventListener('change', renderOptions);
+
+                trigger.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const willOpen = !wrap.classList.contains('is-open');
+                    closeAllCustomSelects(wrap);
+                    if (willOpen) {
+                        const rect = trigger.getBoundingClientRect();
+                        const spaceBelow = window.innerHeight - rect.bottom;
+                        const spaceAbove = rect.top;
+                        wrap.classList.toggle('open-up', spaceBelow < 220 && spaceAbove > spaceBelow);
+                        wrap.classList.add('is-open');
+                        trigger.setAttribute('aria-expanded', 'true');
+                    } else {
+                        wrap.classList.remove('is-open', 'open-up');
+                        trigger.setAttribute('aria-expanded', 'false');
+                    }
+                });
+
+                customSelects.push({ wrap: wrap, trigger: trigger });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.q-select-wrap')) {
+                    closeAllCustomSelects(null);
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeAllCustomSelects(null);
+                }
             });
         });
     </script>

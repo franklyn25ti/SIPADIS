@@ -37,7 +37,7 @@
         <h5 class="fw-bold mb-0 text-dark">Ringkasan Operasional Hari Ini</h5>
         <small class="text-muted">Statistik real-time timbangan TBS, mitra petani, dan pengiriman pabrik</small>
     </div>
-    <div class="mt-2 mt-sm-0 d-flex gap-2">
+    <div class="mt-2 mt-sm-0 d-flex flex-wrap gap-2 q-dashboard-actions">
         <a href="{{ route('pengiriman-tbs.create') }}" class="btn btn-outline-dark px-3">
             <i class="fa fa-truck me-1"></i> Catat Pengiriman PKS
         </a>
@@ -313,8 +313,8 @@
                 </select>
             </div>
 
-            <div class="row align-items-center my-auto position-relative">
-                <div class="col-6 text-center position-relative">
+            <div class="row g-3 align-items-center my-2 my-lg-auto position-relative">
+                <div class="col-12 col-sm-5 text-center position-relative">
                     <svg id="donutSvg" viewBox="0 0 40 40" class="w-100" style="max-width: 150px; transform: rotate(-90deg); overflow: visible;">
                         <circle cx="20" cy="20" r="15.9155" fill="none" stroke="#e5e7eb" stroke-width="5"></circle>
                         <circle id="donutArcBelum" class="q-donut-segment" data-segment="belum"
@@ -332,7 +332,7 @@
                         <div class="text-muted" style="font-size: 0.68rem;">Transaksi</div>
                     </div>
                 </div>
-                <div class="col-6">
+                <div class="col-12 col-sm-7">
                     <div class="d-flex justify-content-between align-items-center mb-1 small q-donut-legend-item" data-segment="belum">
                         <span><i class="fa fa-circle me-1" style="color: #f59e0b;"></i> Belum Bayar</span>
                         <strong id="donutPctBelum">{{ $pctBelum }}%</strong>
@@ -365,7 +365,7 @@
                 </div>
             </div>
 
-            <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-muted">
+            <div class="pt-3 mt-3 mt-lg-0 border-top d-flex justify-content-between align-items-center small text-muted">
                 <span>Harga TBS Aktif:</span>
                 <strong class="text-dark">Rp {{ number_format($hargaAktif?->harga_tbs ?? 0, 0, ',', '.') }} / kg</strong>
             </div>
@@ -402,7 +402,7 @@
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="q-avatar-circle bg-white border text-dark">
+                                    <span class="q-avatar-circle bg-white border text-dark d-none d-sm-inline-flex">
                                         <i class="fa fa-leaf text-warning"></i>
                                     </span>
                                     <div>

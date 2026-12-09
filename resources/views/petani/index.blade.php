@@ -69,7 +69,7 @@
                     <tr>
                         <td class="text-center text-muted">{{ $petanis->firstItem() + $loop->index }}</td>
                         <td class="fw-bold">{{ $item->nama_petani }}</td>
-                        <td>{{ $item->no_hp ?? '-' }}</td>
+                        <td class="text-nowrap">{{ $item->no_hp ?? '-' }}</td>
                         <td>{{ $item->alamat ?? '-' }}</td>
                         <td class="text-center">{{ number_format($item->luas_lahan, 2) }} Ha</td>
                         <td class="text-center">

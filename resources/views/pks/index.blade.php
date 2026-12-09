@@ -60,7 +60,7 @@
                     <tr>
                         <td class="text-center text-muted">{{ $pksList->firstItem() + $loop->index }}</td>
                         <td class="fw-bold">{{ $item->nama }}</td>
-                        <td>{{ $item->no_kontak ?? '-' }}</td>
+                        <td class="text-nowrap">{{ $item->no_kontak ?? '-' }}</td>
                         <td>{{ $item->alamat ?? '-' }}</td>
                         <td>{{ $item->keterangan ?? '-' }}</td>
                         <td class="text-center q-action-cell">

@@ -19,7 +19,6 @@
             --login-accent: #f97316;
             --login-accent-deep: #ea580c;
             --login-amber: #f59e0b;
-            --login-dark: #18191e;
             --login-text: #111827;
             --login-muted: #6b7280;
             --login-border: #e5e7eb;
@@ -97,7 +96,7 @@
         .aurora-blob {
             position: absolute;
             border-radius: 50%;
-            filter: blur(52px);
+            filter: blur(64px);
             will-change: transform;
             transition: transform 0.25s ease-out;
         }
@@ -175,35 +174,8 @@
             z-index: 2;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .visual-asterisk {
-            width: 40px;
-            height: 40px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            animation: idleFloat 4.8s ease-in-out infinite;
-            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
-        }
-
-        .visual-asterisk svg {
-            width: 34px;
-            height: 34px;
-            display: block;
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .visual-asterisk.is-reactive svg {
-            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.7));
-        }
-
-        @keyframes idleFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
+            justify-content: flex-end;
+            min-height: 34px;
         }
 
         .visual-live-pill {
@@ -222,7 +194,7 @@
             opacity: 0;
             transform: translateY(-6px) scale(0.96);
             transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
-            max-width: 78%;
+            max-width: 100%;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -238,13 +210,8 @@
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            background: #86efac;
-            flex-shrink: 0;
-            box-shadow: 0 0 0 3px rgba(134, 239, 172, 0.25);
-        }
-
-        .login-visual.is-password-mode .visual-live-dot {
             background: #fde047;
+            flex-shrink: 0;
             box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.28);
         }
 
@@ -257,7 +224,7 @@
         .visual-eyebrow {
             font-size: 0.88rem;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.88);
+            color: rgba(255, 255, 255, 0.9);
             margin-bottom: 10px;
             letter-spacing: 0.01em;
         }
@@ -278,33 +245,6 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-        }
-
-        .form-brand-mark {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 18px;
-        }
-
-        .form-asterisk {
-            width: 26px;
-            height: 26px;
-            color: var(--login-accent);
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .form-brand-tag {
-            font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.09em;
-            color: #c2410c;
-            background: rgba(249, 115, 22, 0.1);
-            padding: 4px 10px;
-            border-radius: 999px;
         }
 
         .login-title {
@@ -388,16 +328,25 @@
         .login-input:focus {
             outline: none;
             border-color: var(--login-accent) !important;
-            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14) !important;
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.12) !important;
         }
 
         .login-input.is-typing {
             border-color: var(--login-amber) !important;
-            box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.18) !important;
+            box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.16) !important;
         }
 
         .login-input.is-invalid {
             border-color: #ef4444 !important;
+        }
+
+        input.login-input:-webkit-autofill,
+        input.login-input:-webkit-autofill:hover,
+        input.login-input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 100px #ffffff inset !important;
+            box-shadow: 0 0 0 100px #ffffff inset !important;
+            -webkit-text-fill-color: #111827 !important;
+            transition: background-color 5000s ease-in-out 0s;
         }
 
         .password-toggle-btn {
@@ -517,7 +466,7 @@
                 border-radius: 24px;
             }
             .login-visual {
-                min-height: 215px;
+                min-height: 205px;
                 padding: 24px 22px;
                 border-radius: 16px;
             }
@@ -547,15 +496,9 @@
             <div class="visual-noise" aria-hidden="true"></div>
 
             <div class="visual-top">
-                <span class="visual-asterisk" id="visualAsterisk" aria-hidden="true">
-                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M20 4V36M6.14359 12L33.8564 28M33.8564 12L6.14359 28" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" />
-                    </svg>
-                </span>
-
                 <div class="visual-live-pill" id="visualLivePill">
                     <span class="visual-live-dot"></span>
-                    <span id="visualLiveText">Siap masuk ke SIPADIS</span>
+                    <span id="visualLiveText">Mode Aman &bull; Kata sandi terlindungi</span>
                 </div>
             </div>
 
@@ -567,15 +510,6 @@
 
         <!-- Right Form Panel -->
         <div class="login-form-pane">
-            <div class="form-brand-mark">
-                <span class="form-asterisk" id="formAsterisk" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M20 4V36M6.14359 12L33.8564 28M33.8564 12L6.14359 28" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
-                    </svg>
-                </span>
-                <span class="form-brand-tag">SIPADIS</span>
-            </div>
-
             <h1 class="login-title">Masuk ke SIPADIS</h1>
             <p class="login-subtitle">
                 Akses pencatatan pasokan petani, pengiriman PKS, dan arus kas dalam satu tempat.
@@ -588,7 +522,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('login.post') }}" id="loginForm">
+            <form method="POST" action="{{ route('login.post') }}" id="loginForm" autocomplete="off">
                 @csrf
 
                 <div class="login-label-row">
@@ -602,9 +536,9 @@
                         class="form-control login-input @error('login') is-invalid @enderror"
                         value="{{ old('login') }}"
                         placeholder="Masukkan username atau email"
-                        autocomplete="username"
+                        autocomplete="off"
+                        @if(!old('login')) readonly @endif
                         required
-                        autofocus
                     >
                 </div>
 
@@ -618,7 +552,8 @@
                         name="password"
                         class="form-control login-input login-input-password @error('password') is-invalid @enderror"
                         placeholder="Masukkan password"
-                        autocomplete="current-password"
+                        autocomplete="new-password"
+                        readonly
                         required
                     >
                     <button
@@ -650,11 +585,7 @@
             const loginShell = document.getElementById('loginShell');
             const loginVisual = document.getElementById('loginVisual');
             const auroraLayer = document.getElementById('auroraLayer');
-            const visualAsterisk = document.getElementById('visualAsterisk');
-            const visualAsteriskSvg = visualAsterisk ? visualAsterisk.querySelector('svg') : null;
-            const formAsterisk = document.getElementById('formAsterisk');
             const visualLivePill = document.getElementById('visualLivePill');
-            const visualLiveText = document.getElementById('visualLiveText');
 
             const loginInput = document.getElementById('login');
             const passwordInput = document.getElementById('password');
@@ -664,47 +595,38 @@
             const submitBtn = document.getElementById('loginSubmitBtn');
 
             let typingPulseTimer = null;
-            let spinDeg = 0;
 
-            function triggerTypingAnimation() {
-                if (!loginInput) return;
-
-                spinDeg += 24;
-                if (visualAsteriskSvg) {
-                    visualAsteriskSvg.style.transform = 'rotate(' + spinDeg + 'deg) scale(1.12)';
-                }
-                if (formAsterisk) {
-                    formAsterisk.style.transform = 'rotate(' + spinDeg + 'deg)';
-                }
-                if (visualAsterisk) {
-                    visualAsterisk.classList.add('is-reactive');
-                }
-                loginInput.classList.add('is-typing');
-
-                clearTimeout(typingPulseTimer);
-                typingPulseTimer = setTimeout(function () {
-                    if (visualAsteriskSvg) {
-                        visualAsteriskSvg.style.transform = 'rotate(' + spinDeg + 'deg) scale(1)';
-                    }
-                    if (visualAsterisk) {
-                        visualAsterisk.classList.remove('is-reactive');
-                    }
-                    loginInput.classList.remove('is-typing');
-                }, 260);
+            function enableManualInput(el) {
+                if (!el) return;
+                ['focus', 'pointerdown', 'touchstart', 'keydown'].forEach(function (evt) {
+                    el.addEventListener(evt, function () {
+                        if (el.hasAttribute('readonly')) {
+                            el.removeAttribute('readonly');
+                        }
+                    });
+                });
             }
 
+            enableManualInput(loginInput);
+            enableManualInput(passwordInput);
+
             if (loginInput) {
-                loginInput.addEventListener('input', triggerTypingAnimation);
+                loginInput.addEventListener('input', function () {
+                    loginInput.classList.add('is-typing');
+                    clearTimeout(typingPulseTimer);
+                    typingPulseTimer = setTimeout(function () {
+                        loginInput.classList.remove('is-typing');
+                    }, 260);
+                });
                 loginInput.addEventListener('focus', function () {
                     if (loginVisual) loginVisual.classList.remove('is-password-mode');
                     if (visualLivePill) visualLivePill.classList.remove('is-visible');
                 });
             }
 
-            if (passwordInput && loginVisual && visualLivePill && visualLiveText) {
+            if (passwordInput && loginVisual && visualLivePill) {
                 passwordInput.addEventListener('focus', function () {
                     loginVisual.classList.add('is-password-mode');
-                    visualLiveText.textContent = 'Mode Aman • Kata sandi terlindungi';
                     visualLivePill.classList.add('is-visible');
                 });
                 passwordInput.addEventListener('blur', function () {
@@ -715,6 +637,9 @@
 
             if (togglePasswordBtn && passwordInput && togglePasswordIcon) {
                 togglePasswordBtn.addEventListener('click', function () {
+                    if (passwordInput.hasAttribute('readonly')) {
+                        passwordInput.removeAttribute('readonly');
+                    }
                     const isHidden = passwordInput.getAttribute('type') === 'password';
                     passwordInput.setAttribute('type', isHidden ? 'text' : 'password');
                     togglePasswordIcon.classList.toggle('fa-eye', !isHidden);
@@ -739,6 +664,8 @@
 
             if (loginForm && submitBtn) {
                 loginForm.addEventListener('submit', function () {
+                    if (loginInput) loginInput.removeAttribute('readonly');
+                    if (passwordInput) passwordInput.removeAttribute('readonly');
                     submitBtn.disabled = true;
                     submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i><span>Memproses Masuk...</span>';
                 });
